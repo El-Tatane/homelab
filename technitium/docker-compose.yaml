@@ -11,7 +11,7 @@ services:
       - DNS_SERVER_DOMAIN=pi-tatane.boudeville.fr
       - DNS_SERVER_ADMIN_PASSWORD=${DNS_SERVER_ADMIN_PASSWORD}    
     volumes:
-      - ./config:/etc/dns
+      - ${TECHNITIUM_DATA_PATH}:/etc/dns
     restart: unless-stopped
     networks:
       - traefik_network
