@@ -1,0 +1,45 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5
+    container_name: vaultwarden
+    restart: always
+    user: "${VW_UID}:${VW_GID}"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    env_file: .env
+    environment:
+      DOMAIN: "https://${VW_DOMAIN}"
+      ROCKET_PORT: "8080"   # non-root : port > 1024
+    volumes:
+      - ${VW_DATA_PATH}:/data
+    networks:
+      - traefik_network
+    labels:
+      traefik.enable: "true"
+
+      traefik.http.routers.vaultwarden.rule: "Host(`${VW_DOMAIN}`)"
+      traefik.http.routers.vaultwarden.entrypoints: "websecure"
+      traefik.http.routers.vaultwarden.tls.certresolver: "letsencrypt"
+      traefik.http.routers.vaultwarden.middlewares: "vw-hsts"
+      traefik.http.routers.vaultwarden.service: "vaultwarden"
+
+      # /admin : LAN + VPN only (longer rule = higher priority)
+      traefik.http.routers.vaultwarden-admin.rule: "Host(`${VW_DOMAIN}`) && PathPrefix(`/admin`)"
+      traefik.http.routers.vaultwarden-admin.entrypoints: "websecure"
+      traefik.http.routers.vaultwarden-admin.tls.certresolver: "letsencrypt"
+      traefik.http.routers.vaultwarden-admin.middlewares: "vw-hsts,vw-lan-only"
+      traefik.http.routers.vaultwarden-admin.service: "vaultwarden"
+      traefik.http.middlewares.vw-lan-only.ipallowlist.sourcerange: "${VW_ADMIN_ALLOWED_IPS}"
+
+      # Vaultwarden already sends its own security headers (CSP, Referrer-Policy,
+      # X-XSS-Protection...): only add HSTS here, don't override the rest
+      traefik.http.middlewares.vw-hsts.headers.stsSeconds: "31536000"
+      traefik.http.middlewares.vw-hsts.headers.stsIncludeSubdomains: "true"
+
+      traefik.http.services.vaultwarden.loadbalancer.server.port: "8080"
+
+networks:
+  traefik_network:
+    external: true

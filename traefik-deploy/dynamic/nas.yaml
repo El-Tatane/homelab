@@ -1,0 +1,25 @@
+http:
+  routers:
+    nas:
+      rule: "Host(`nas.boudeville.fr`)"
+      entryPoints:
+        - websecure
+      service: nas
+      middlewares:
+        - lan-only 
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    nas:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.1.191:5000"
+
+  middlewares:
+    lan-only:
+      ipAllowList:
+        sourceRange:
+          - "127.0.0.1/32"
+          - "192.168.1.0/24"
+          - "192.168.27.64/27" # VPN wireguard

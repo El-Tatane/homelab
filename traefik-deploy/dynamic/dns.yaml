@@ -1,0 +1,32 @@
+http:
+  routers:
+    dns:
+      rule: "Host(`dns.boudeville.fr`)"
+      entryPoints:
+        - websecure
+      service: dns
+      middlewares:
+        - lan-only
+        - dns-secheaders
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    dns:
+      loadBalancer:
+        servers:
+          - url: "http://technitium:5380" 
+
+  middlewares:
+    lan-only:
+      ipAllowList:
+        sourceRange:
+          - "127.0.0.1/32"
+          - "192.168.1.0/24"
+          - "192.168.27.64/27" # VPN wireguard
+
+    dns-secheaders:
+      headers:
+        contentTypeNosniff: true
+        browserXssFilter: true
+        referrerPolicy: "strict-origin-when-cross-origin"

@@ -1,0 +1,22 @@
+services:
+  technitium:
+    image: technitium/dns-server:15.3.0
+    container_name: technitium
+    hostname: pi-tatane
+    ports:
+      - "53:53/udp"      # DNS
+      - "53:53/tcp"      # DNS
+      # - "5380:5380/tcp"  # console web (http)
+    environment:
+      - DNS_SERVER_DOMAIN=pi-tatane.boudeville.fr
+      - DNS_SERVER_ADMIN_PASSWORD=${DNS_SERVER_ADMIN_PASSWORD}    
+    volumes:
+      - ./config:/etc/dns
+    restart: unless-stopped
+    networks:
+      - traefik_network
+
+
+networks:
+  traefik_network:
+    external: true

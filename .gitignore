@@ -1,0 +1,11 @@
+.env
+*.env
+!.env.example
+acme.json
+data/
+*.sqlite3*
+*.db
+*.pem
+*.key
+technitium/config/
+vw-data/
