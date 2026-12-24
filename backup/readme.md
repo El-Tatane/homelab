@@ -182,10 +182,10 @@ rm -r /tmp/restore /home/pi/volumes/vaultwarden.old
    cp -a /tmp/restore/var/backups/homelab/home/pi/volumes /home/pi/
    cp -a /tmp/restore/var/backups/homelab/home/pi/git/homelab /home/pi/git/
    chown pi:pi /home/pi/git
-   docker network create traefik_network
    ```
 
-5. Start the services with `docker compose up -d` in each folder, in this order:
+5. Start the services with `docker compose up -d` in each folder, in this order (Traefik
+   first, because it creates the Docker networks):
    `traefik-deploy`, `technitium`, `vaultwarden`, `gramps-deploy`.
 6. Install the script and the cron again: see Setup, step 4.
 7. Check the services, then delete `/tmp/restore`.

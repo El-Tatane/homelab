@@ -8,7 +8,7 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "${LETSENCRYPT_PATH}:/letsencrypt"
-      - "./dynamic:/dynamic:ro"          
+      - "./dynamic:/dynamic:ro"
     environment:
       TRAEFIK_GLOBAL_CHECKNEWVERSION: "false"
       TRAEFIK_GLOBAL_SENDANONYMOUSUSAGE: "false"
@@ -17,7 +17,7 @@ services:
       TRAEFIK_API: "true"
       TRAEFIK_API_DEBUG: "false"
       TRAEFIK_PING: "true"
-      
+
       # Dashboard
       TRAEFIK_API_DASHBOARD: "true"
 
@@ -81,7 +81,7 @@ services:
 
 networks:
   traefik_network:
-    external: true
+    name: traefik_network
   monitoring:
     name: monitoring
     internal: true

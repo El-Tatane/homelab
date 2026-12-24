@@ -37,13 +37,10 @@ traefik/
 
 ## Initial Setup
 
-### 1. Create the Docker network
+### 1. Docker networks
 
-All services that Traefik will route to must share this network:
-
-```bash
-docker network create traefik_network
-```
+Nothing to create by hand: this compose file creates `traefik_network`, which all services
+that Traefik routes to must join with `external: true`. Always start Traefik first.
 
 ### 2. Create directories and fix permissions
 
