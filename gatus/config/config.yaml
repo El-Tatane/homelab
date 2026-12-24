@@ -19,7 +19,7 @@ maintenance:            # for backup
 storage:
   type: sqlite
   path: /data/data.db
-  
+
 endpoints:
   - name: vaultwarden
     url: https://vault.boudeville.fr/alive
@@ -56,4 +56,11 @@ endpoints:
     url: icmp://192.168.1.191
     interval: 5m
     conditions: ["[CONNECTED] == true"]
+    alerts: [{type: email}]
+
+  - name: beszel
+    url: http://beszel:8090/api/health # Direct access: Traefik's IP allowlist blocks Gatus (403)
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
     alerts: [{type: email}]
