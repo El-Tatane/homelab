@@ -1,0 +1,26 @@
+services:
+  gatus:
+    image: ghcr.io/twin/gatus:v5.38.0
+    container_name: gatus
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./config:/config:ro
+      - /home/pi/volumes-no-backup/gatus:/data
+    networks: [traefik_network]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.gatus.rule=Host(`status.boudeville.fr`)
+      - traefik.http.routers.gatus.entrypoints=websecure
+      - traefik.http.routers.gatus.tls.certresolver=letsencrypt
+      - traefik.http.services.gatus.loadbalancer.server.port=8080
+
+      - traefik.http.middlewares.gatus-local.ipallowlist.sourcerange=192.168.0.0/16
+      - traefik.http.routers.gatus.middlewares=gatus-local
+    dns:
+      - 192.168.1.190
+      - 1.1.1.1
+
+networks:
+  traefik_network:
+    external: true

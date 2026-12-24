@@ -1,0 +1,59 @@
+alerting:
+  email:
+    from: noreply@boudeville.fr
+    username: noreply@boudeville.fr
+    password: ${SMTP_PASSWORD}
+    host: ${SMTP_HOST}
+    port: 587
+    to: antoineboude24@gmail.com
+    default-alert:
+      failure-threshold: 3
+      success-threshold: 2
+      send-on-resolved: true
+
+maintenance:            # for backup
+  start: "04:00"
+  duration: 15m
+  timezone: Europe/Paris
+
+storage:
+  type: sqlite
+  path: /data/data.db
+  
+endpoints:
+  - name: vaultwarden
+    url: https://vault.boudeville.fr/alive
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 168h"
+    alerts: [{type: email}]
+
+  - name: gramps
+    url:  https://famille.boudeville.fr
+    interval: 1m
+    conditions: ["[STATUS] == 200"]
+    alerts: [{type: email}]
+
+  - name: technitium-dns
+    url: 192.168.1.190
+    interval: 1m
+    dns:
+      query-name: nas.boudeville.fr
+      query-type: A
+    conditions:
+      - "[DNS_RCODE] == NOERROR"
+    alerts: [{type: email}]
+
+  - name: technitium-web
+    url: http://technitium:5380  # Direct access: Traefik's IP allowlist blocks Gatus (403)
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+    alerts: [{type: email}]
+
+  - name: nas
+    url: icmp://192.168.1.191
+    interval: 5m
+    conditions: ["[CONNECTED] == true"]
+    alerts: [{type: email}]
