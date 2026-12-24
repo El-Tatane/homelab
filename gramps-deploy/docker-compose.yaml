@@ -1,6 +1,6 @@
 services:
   grampsweb: &grampsweb
-    image: ghcr.io/gramps-project/grampsweb:26.4.1
+    image: ghcr.io/gramps-project/grampsweb:26.12.1
     restart: always
     environment:
       GRAMPSWEB_TREE: "Boudeville"
