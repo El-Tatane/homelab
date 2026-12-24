@@ -20,10 +20,6 @@ services:
       
       # Dashboard
       TRAEFIK_API_DASHBOARD: "true"
-      traefik.http.middlewares.dashboard-redirect.redirectregex.regex: "^https://([^/]+)/(dashboard)?$$"
-      traefik.http.middlewares.dashboard-redirect.redirectregex.replacement: "https://$${1}/dashboard/"
-      traefik.http.middlewares.dashboard-redirect.redirectregex.permanent: "true"
-      traefik.http.routers.dashboard.middlewares: "dashboard-redirect,auth,secheaders,ratelimit"
 
       # Logs
       TRAEFIK_LOG_LEVEL: "WARN"
@@ -61,27 +57,21 @@ services:
       traefik.http.routers.dashboard.entrypoints: "websecure"
       traefik.http.routers.dashboard.tls.certresolver: "letsencrypt"
       traefik.http.routers.dashboard.service: "api@internal"
-      traefik.http.routers.dashboard.middlewares: "auth,secheaders,ratelimit"
+      traefik.http.routers.dashboard.middlewares: "auth,secheaders@file,ratelimit@file"
 
       # Basic auth — generate with:
       # echo $(htpasswd -nb user password) | sed -e s/\\$/\\$\\$/g
       traefik.http.middlewares.auth.basicauth.users: "${BASIC_AUTH_USERS}"
 
-      # Security headers
-      traefik.http.middlewares.secheaders.headers.stsSeconds: "31536000"
-      traefik.http.middlewares.secheaders.headers.stsIncludeSubdomains: "true"
-      traefik.http.middlewares.secheaders.headers.stsPreload: "true"
-      traefik.http.middlewares.secheaders.headers.forceSTSHeader: "true"
-      traefik.http.middlewares.secheaders.headers.contentTypeNosniff: "true"
-      traefik.http.middlewares.secheaders.headers.browserXssFilter: "true"
-      traefik.http.middlewares.secheaders.headers.referrerPolicy: "strict-origin-when-cross-origin"
-
-      # Rate limiting (protects the Pi)
-      traefik.http.middlewares.ratelimit.ratelimit.average: "100"
-      traefik.http.middlewares.ratelimit.ratelimit.burst: "50"
-
     networks:
       traefik_network:
+      # Lets Gatus reach internal domains through Traefik with a fixed IP,
+      # so that lan-only can allow Gatus and no other container
+      monitoring:
+        ipv4_address: 10.89.0.2
+        aliases:
+          - "dns.${DOMAIN}"
+          - "monitoring.${DOMAIN}"
     logging:
       driver: "json-file"
       options:
@@ -92,3 +82,9 @@ services:
 networks:
   traefik_network:
     external: true
+  monitoring:
+    name: monitoring
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.89.0.0/29

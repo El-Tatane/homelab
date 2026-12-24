@@ -25,7 +25,7 @@ services:
       traefik.http.routers.grampsweb.rule: "Host(`${GRAMPS_DOMAIN}`)"
       traefik.http.routers.grampsweb.entrypoints: "websecure"
       traefik.http.routers.grampsweb.tls.certresolver: "letsencrypt"
-      traefik.http.routers.grampsweb.middlewares: "secheaders,ratelimit"
+      traefik.http.routers.grampsweb.middlewares: "secheaders@file,ratelimit@file"
       traefik.http.services.grampsweb.loadbalancer.server.port: "5000"
 
   grampsweb_celery:

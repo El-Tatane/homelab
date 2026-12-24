@@ -25,6 +25,7 @@ Production deployment of Traefik v3.6 as a reverse proxy on a Raspberry Pi, with
 traefik/
 ├── docker-compose.yaml
 ├── .env
+├── dynamic/               # routers and shared middlewares (hot reload)
 ├── letsencrypt/
 │   └── acme.json          # TLS certificates (auto-generated)
 └── logs/
@@ -81,3 +82,18 @@ Copy the output into `BASIC_AUTH_USERS` in your `.env` file.
 docker compose up -d
 docker compose logs -f   # watch startup logs
 ```
+
+---
+
+## Internal-only services
+
+`dynamic/middlewares.yaml` holds the shared middlewares. The allowed IPs are listed **only**
+there, in `lan-only`. To restrict a service to the LAN and VPN:
+
+```yaml
+traefik.http.routers.<name>.middlewares: "lan-only@file"
+```
+
+Containers are blocked, except Gatus: it has a fixed IP on the `monitoring` network, created
+by this compose file (start Traefik before Gatus). To let Gatus check another internal domain,
+add it to the `monitoring` aliases in `docker-compose.yaml`.

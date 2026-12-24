@@ -7,20 +7,23 @@ services:
     volumes:
       - ./config:/config:ro
       - /home/pi/volumes-no-backup/gatus:/data
-    networks: [traefik_network]
+    networks:
+      traefik_network:
+      monitoring:
+        ipv4_address: 10.89.0.3   # allowed in traefik-deploy/dynamic/middlewares.yaml
     labels:
       - traefik.enable=true
       - traefik.http.routers.gatus.rule=Host(`status.boudeville.fr`)
       - traefik.http.routers.gatus.entrypoints=websecure
       - traefik.http.routers.gatus.tls.certresolver=letsencrypt
       - traefik.http.services.gatus.loadbalancer.server.port=8080
-
-      - traefik.http.middlewares.gatus-local.ipallowlist.sourcerange=192.168.0.0/16
-      - traefik.http.routers.gatus.middlewares=gatus-local
+      - traefik.http.routers.gatus.middlewares=lan-only@file
     dns:
       - 192.168.1.190
       - 1.1.1.1
 
 networks:
   traefik_network:
+    external: true
+  monitoring:   # created by traefik-deploy
     external: true

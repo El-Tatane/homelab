@@ -20,8 +20,7 @@ services:
       - traefik.http.routers.beszel.entrypoints=websecure
       - traefik.http.routers.beszel.tls.certresolver=letsencrypt
       - traefik.http.services.beszel.loadbalancer.server.port=8090
-      - traefik.http.middlewares.beszel-local.ipallowlist.sourcerange=192.168.0.0/16
-      - traefik.http.routers.beszel.middlewares=beszel-local
+      - traefik.http.routers.beszel.middlewares=lan-only@file
 
   beszel-agent:
     image: henrygd/beszel-agent:0.21.2

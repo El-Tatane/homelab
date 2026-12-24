@@ -29,9 +29,8 @@ services:
       traefik.http.routers.vaultwarden-admin.rule: "Host(`${VW_DOMAIN}`) && PathPrefix(`/admin`)"
       traefik.http.routers.vaultwarden-admin.entrypoints: "websecure"
       traefik.http.routers.vaultwarden-admin.tls.certresolver: "letsencrypt"
-      traefik.http.routers.vaultwarden-admin.middlewares: "vw-hsts,vw-lan-only"
+      traefik.http.routers.vaultwarden-admin.middlewares: "vw-hsts,lan-only@file"
       traefik.http.routers.vaultwarden-admin.service: "vaultwarden"
-      traefik.http.middlewares.vw-lan-only.ipallowlist.sourcerange: "${VW_ADMIN_ALLOWED_IPS}"
 
       # Vaultwarden already sends its own security headers (CSP, Referrer-Policy,
       # X-XSS-Protection...): only add HSTS here, don't override the rest

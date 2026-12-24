@@ -6,7 +6,7 @@ http:
         - websecure
       service: nas
       middlewares:
-        - lan-only 
+        - lan-only
       tls:
         certResolver: letsencrypt
 
@@ -15,11 +15,3 @@ http:
       loadBalancer:
         servers:
           - url: "http://192.168.1.191:5000"
-
-  middlewares:
-    lan-only:
-      ipAllowList:
-        sourceRange:
-          - "127.0.0.1/32"
-          - "192.168.1.0/24"
-          - "192.168.27.64/27" # VPN wireguard
